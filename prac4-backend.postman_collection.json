@@ -1,0 +1,155 @@
+{
+  "info": {
+    "_postman_id": "f70e11f0-f064-4cb8-ab3f-b3e927f3d816",
+    "name": "prac4 backend (PostgreSQL + Nobel API)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection for login, prizes cache, profile and favorite prizes APIs."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8080" },
+    { "key": "username", "value": "admin" },
+    { "key": "password", "value": "admin" },
+    { "key": "token", "value": "" },
+    { "key": "prizeId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Public",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/health", "host": [ "{{baseUrl}}" ], "path": [ "health" ] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Health is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /login",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/login", "host": [ "{{baseUrl}}" ], "path": [ "login" ] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('token', body.token);",
+                  "pm.test('JWT token exists', function () {",
+                  "    pm.expect(body.token).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /prizes",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/prizes", "host": [ "{{baseUrl}}" ], "path": [ "prizes" ] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Prizes is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Prizes is array', function () {",
+                  "    pm.expect(body).to.be.an('array');",
+                  "});",
+                  "if (Array.isArray(body) && body.length > 0 && body[0].id) {",
+                  "    pm.collectionVariables.set('prizeId', String(body[0].id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /docs",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/docs", "host": [ "{{baseUrl}}" ], "path": [ "docs" ] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Protected",
+      "item": [
+        {
+          "name": "GET /users/me",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": { "raw": "{{baseUrl}}/users/me", "host": [ "{{baseUrl}}" ], "path": [ "users", "me" ] }
+          }
+        },
+        {
+          "name": "GET /users/me/prizes",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/prizes",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "users", "me", "prizes" ]
+            }
+          }
+        },
+        {
+          "name": "POST /users/me/prizes/{prizeId}",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/prizes/{{prizeId}}",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "users", "me", "prizes", "{{prizeId}}" ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /users/me/prizes/{prizeId}",
+          "request": {
+            "method": "DELETE",
+            "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/prizes/{{prizeId}}",
+              "host": [ "{{baseUrl}}" ],
+              "path": [ "users", "me", "prizes", "{{prizeId}}" ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

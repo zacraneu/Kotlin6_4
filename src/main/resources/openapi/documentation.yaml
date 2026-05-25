@@ -1,0 +1,183 @@
+openapi: 3.0.3
+info:
+  title: Nobel Prizes API
+  version: 1.0.0
+  description: API for auth, Nobel prizes, and user favorites backed by PostgreSQL.
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy
+  /login:
+    post:
+      summary: User login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: JWT token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+  /prizes:
+    get:
+      summary: List Nobel prizes (DB cache + load from public API if empty)
+      responses:
+        '200':
+          description: List of prizes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PrizeResponse'
+  /users/me:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Current user profile
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileResponse'
+  /users/me/prizes:
+    get:
+      security:
+        - bearerAuth: []
+      summary: List favorite prizes
+      responses:
+        '200':
+          description: Favorites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FavoritePrizeResponse'
+  /users/me/prizes/{prizeId}:
+    post:
+      security:
+        - bearerAuth: []
+      summary: Add favorite prize
+      parameters:
+        - name: prizeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '201':
+          description: Added
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Remove favorite prize
+      parameters:
+        - name: prizeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Removed
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    LoginResponse:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        role:
+          type: string
+        token:
+          type: string
+    LaureateResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        fullName:
+          type: string
+        portion:
+          type: string
+          nullable: true
+        motivation:
+          type: string
+          nullable: true
+        portraitUrl:
+          type: string
+          nullable: true
+    PrizeResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        awardYear:
+          type: integer
+        category:
+          type: string
+        fullName:
+          type: string
+          nullable: true
+        motivation:
+          type: string
+          nullable: true
+        detailLink:
+          type: string
+          nullable: true
+        laureates:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaureateResponse'
+    UserProfileResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        role:
+          type: string
+    FavoritePrizeResponse:
+      type: object
+      properties:
+        addedAt:
+          type: string
+        prize:
+          $ref: '#/components/schemas/PrizeResponse'
